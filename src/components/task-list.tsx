@@ -1,4 +1,4 @@
-import { PRIORITY_LABELS, formatDueDate } from "@/lib/tasks";
+import { PRIORITY_LABELS, formatDueDate, sortTasks } from "@/lib/tasks";
 import type { Task, TaskPriority, TaskStatus } from "@/types/task";
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
@@ -28,7 +28,7 @@ export function TaskList({ tasks }: TaskListProps) {
 
   return (
     <ul className="mt-4 space-y-3">
-      {tasks.map((task) => (
+      {sortTasks(tasks).map((task) => (
         <li key={task.id} className="rounded-lg border border-border p-4">
           <p className="font-medium wrap-anywhere">{task.title}</p>
           {task.description !== null && (

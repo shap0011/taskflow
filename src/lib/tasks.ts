@@ -74,6 +74,32 @@ export function formatDueDate(dueDate: string): string {
   return `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year}`;
 }
 
+function compareText(a: string, b: string): number {
+  if (a === b) {
+    return 0;
+  }
+  return a < b ? -1 : 1;
+}
+
+/** Orders by due date, then creation time. Undated tasks come last. */
+function compareTasks(a: Task, b: Task): number {
+  if (a.dueDate !== b.dueDate) {
+    if (a.dueDate === null) {
+      return 1;
+    }
+    if (b.dueDate === null) {
+      return -1;
+    }
+    return compareText(a.dueDate, b.dueDate);
+  }
+  return compareText(a.createdAt, b.createdAt);
+}
+
+/** Returns a new array in display order without changing the original. */
+export function sortTasks(tasks: readonly Task[]): Task[] {
+  return tasks.toSorted(compareTasks);
+}
+
 export function createTask(draft: TaskDraft): Task {
   return {
     ...draft,
