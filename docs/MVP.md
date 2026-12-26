@@ -143,8 +143,8 @@ Objectives:
 | Milestone | Deliverable | Complete when |
 |---|---|---|
 | M1. Foundation | Task types, dashboard layout, and starter content removed | The layout displays at all target widths |
-| M2. Create and view | Task form, validation, and sorted list | AC-1 and AC-2 pass |
-| M3. Manage tasks | Editing, deletion, completion, priorities, and due dates | AC-4 and AC-6 to AC-8 pass; list portions of AC-3, AC-5, AC-9, and AC-10 pass |
+| M2. Create and view | Task form with title, description, priority, and due date; validation; and sorted list | AC-1 and AC-2 pass, and the list follows FR-7 |
+| M3. Manage tasks | Editing, deletion, and completion | AC-4 and AC-6 to AC-8 pass; list portions of AC-3, AC-5, AC-9, and AC-10 pass |
 | M4. Persistence | Saving, loading, and storage error handling | AC-15, AC-16, and AC-19 pass |
 | M5. Filtering | Status filter and empty states | AC-11 and AC-12 pass |
 | M6. Calendar | Monthly view, navigation, and task selection | AC-13 and AC-14 pass; AC-3, AC-5, AC-9, and AC-10 pass in full |
