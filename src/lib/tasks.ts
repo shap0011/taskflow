@@ -100,6 +100,14 @@ export function sortTasks(tasks: readonly Task[]): Task[] {
   return tasks.toSorted(compareTasks);
 }
 
+/** Returns a copy of the task with the opposite completion status. */
+export function toggleTaskStatus(task: Task): Task {
+  return {
+    ...task,
+    status: task.status === "pending" ? "completed" : "pending",
+  };
+}
+
 export function createTask(draft: TaskDraft): Task {
   return {
     ...draft,

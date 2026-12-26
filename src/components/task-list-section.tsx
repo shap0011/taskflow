@@ -6,9 +6,14 @@ import type { Task } from "@/types/task";
 interface TaskListSectionProps {
   tasks: Task[];
   onCreateTask: (draft: TaskDraft) => void;
+  onToggleTask: (id: string) => void;
 }
 
-export function TaskListSection({ tasks, onCreateTask }: TaskListSectionProps) {
+export function TaskListSection({
+  tasks,
+  onCreateTask,
+  onToggleTask,
+}: TaskListSectionProps) {
   return (
     <section
       aria-labelledby="tasks-heading"
@@ -21,7 +26,7 @@ export function TaskListSection({ tasks, onCreateTask }: TaskListSectionProps) {
       <p className="mt-3 text-sm text-muted">
         Tasks are kept only until you reload the page.
       </p>
-      <TaskList tasks={tasks} />
+      <TaskList tasks={tasks} onToggleTask={onToggleTask} />
     </section>
   );
 }
