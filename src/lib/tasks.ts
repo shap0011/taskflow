@@ -1,12 +1,50 @@
-import type { Task } from "@/types/task";
+import type { Task, TaskPriority } from "@/types/task";
 
 const TITLE_MAX_LENGTH = 120;
+const DESCRIPTION_MAX_LENGTH = 500;
+
+export const TASK_PRIORITIES: readonly TaskPriority[] = [
+  "low",
+  "medium",
+  "high",
+];
+
+export const PRIORITY_LABELS: Record<TaskPriority, string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+};
+
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 /** The parts of a task that the user provides. */
 export type TaskDraft = Pick<
   Task,
   "title" | "description" | "priority" | "dueDate"
 >;
+
+export function isTaskPriority(value: string): value is TaskPriority {
+  return TASK_PRIORITIES.some((priority) => priority === value);
+}
+
+/** Trims text and converts a blank result to null. */
+export function blankToNull(text: string): string | null {
+  const trimmed = text.trim();
+  return trimmed === "" ? null : trimmed;
+}
 
 /** Returns an error message, or null when the title is valid. */
 export function getTitleError(title: string): string | null {
@@ -19,6 +57,21 @@ export function getTitleError(title: string): string | null {
     return `Title must be ${TITLE_MAX_LENGTH} characters or fewer. It is now ${length}.`;
   }
   return null;
+}
+
+/** Returns an error message, or null when the description is valid. */
+export function getDescriptionError(description: string): string | null {
+  const length = description.trim().length;
+
+  return length > DESCRIPTION_MAX_LENGTH
+    ? `Description must be ${DESCRIPTION_MAX_LENGTH} characters or fewer. It is now ${length}.`
+    : null;
+}
+
+/** Formats "2027-01-15" as "Jan 15, 2027" without using Date or UTC. */
+export function formatDueDate(dueDate: string): string {
+  const [year, month, day] = dueDate.split("-");
+  return `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year}`;
 }
 
 export function createTask(draft: TaskDraft): Task {
