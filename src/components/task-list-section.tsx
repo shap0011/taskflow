@@ -1,10 +1,14 @@
+import { TaskForm } from "@/components/task-form";
+import { TaskList } from "@/components/task-list";
+import type { TaskDraft } from "@/lib/tasks";
 import type { Task } from "@/types/task";
 
 interface TaskListSectionProps {
   tasks: Task[];
+  onCreateTask: (draft: TaskDraft) => void;
 }
 
-export function TaskListSection({ tasks }: TaskListSectionProps) {
+export function TaskListSection({ tasks, onCreateTask }: TaskListSectionProps) {
   return (
     <section
       aria-labelledby="tasks-heading"
@@ -13,14 +17,11 @@ export function TaskListSection({ tasks }: TaskListSectionProps) {
       <h2 id="tasks-heading" className="text-lg font-semibold">
         Tasks
       </h2>
-      {tasks.length === 0 && (
-        <div className="mt-4 rounded-lg border border-dashed border-border px-4 py-12 text-center">
-          <p className="font-medium">No tasks yet</p>
-          <p className="mt-1 text-sm text-muted">
-            Adding tasks is not available yet.
-          </p>
-        </div>
-      )}
+      <TaskForm onSubmit={onCreateTask} />
+      <p className="mt-3 text-sm text-muted">
+        Tasks are kept only until you reload the page.
+      </p>
+      <TaskList tasks={tasks} />
     </section>
   );
 }
