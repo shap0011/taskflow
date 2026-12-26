@@ -15,9 +15,10 @@ const PRIORITY_BADGE_CLASSES: Record<TaskPriority, string> = {
 interface TaskItemProps {
   task: Task;
   onToggle: (id: string) => void;
+  onEdit: (id: string) => void;
 }
 
-export function TaskItem({ task, onToggle }: TaskItemProps) {
+export function TaskItem({ task, onToggle, onEdit }: TaskItemProps) {
   const isCompleted = task.status === "completed";
 
   return (
@@ -55,6 +56,14 @@ export function TaskItem({ task, onToggle }: TaskItemProps) {
           )}
           <span>{STATUS_LABELS[task.status]}</span>
         </div>
+        <button
+          type="button"
+          aria-label={`Edit ${task.title}`}
+          onClick={() => onEdit(task.id)}
+          className="mt-3 scroll-my-2 cursor-pointer rounded-lg border border-muted px-3 py-1 text-sm font-medium hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          Edit
+        </button>
       </div>
     </li>
   );

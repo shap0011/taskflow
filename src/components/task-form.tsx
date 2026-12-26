@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { SubmitEvent } from "react";
 import {
   PRIORITY_LABELS,
@@ -34,14 +34,34 @@ function FieldError({ id, message }: FieldErrorProps) {
 }
 
 interface TaskFormProps {
+  /** The task being edited. Leave out to create a new task. */
+  initialValues?: TaskDraft;
+  submitLabel: string;
   onSubmit: (draft: TaskDraft) => void;
+  /** Shows a Cancel button when provided. */
+  onCancel?: () => void;
 }
 
-export function TaskForm({ onSubmit }: TaskFormProps) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<TaskPriority>(DEFAULT_PRIORITY);
-  const [dueDate, setDueDate] = useState("");
+export function TaskForm({
+  initialValues,
+  submitLabel,
+  onSubmit,
+  onCancel,
+}: TaskFormProps) {
+  const formId = useId();
+  const titleId = `${formId}-title`;
+  const descriptionId = `${formId}-description`;
+  const priorityId = `${formId}-priority`;
+  const dueDateId = `${formId}-due-date`;
+
+  const [title, setTitle] = useState(initialValues?.title ?? "");
+  const [description, setDescription] = useState(
+    initialValues?.description ?? "",
+  );
+  const [priority, setPriority] = useState<TaskPriority>(
+    initialValues?.priority ?? DEFAULT_PRIORITY,
+  );
+  const [dueDate, setDueDate] = useState(initialValues?.dueDate ?? "");
 
   const [titleError, setTitleError] = useState<string | null>(null);
   const [descriptionError, setDescriptionError] = useState<string | null>(null);
@@ -87,6 +107,11 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
       dueDate: blankToNull(dueDate),
     });
 
+    // After an edit the form closes, so only a new-task form needs a reset.
+    if (initialValues) {
+      return;
+    }
+
     setTitle("");
     setDescription("");
     setPriority(DEFAULT_PRIORITY);
@@ -97,12 +122,12 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
   return (
     <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
       <div>
-        <label htmlFor="task-title" className={LABEL_CLASSES}>
+        <label htmlFor={titleId} className={LABEL_CLASSES}>
           Task title
         </label>
         <input
           ref={titleRef}
-          id="task-title"
+          id={titleId}
           type="text"
           required
           autoComplete="off"
@@ -112,19 +137,19 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
             setTitleError(null);
           }}
           aria-invalid={titleError !== null}
-          aria-describedby={titleError ? "task-title-error" : undefined}
+          aria-describedby={titleError ? `${titleId}-error` : undefined}
           className={FIELD_CLASSES}
         />
-        <FieldError id="task-title-error" message={titleError} />
+        <FieldError id={`${titleId}-error`} message={titleError} />
       </div>
 
       <div>
-        <label htmlFor="task-description" className={LABEL_CLASSES}>
+        <label htmlFor={descriptionId} className={LABEL_CLASSES}>
           Description (optional)
         </label>
         <textarea
           ref={descriptionRef}
-          id="task-description"
+          id={descriptionId}
           rows={3}
           value={description}
           onChange={(event) => {
@@ -133,20 +158,20 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
           }}
           aria-invalid={descriptionError !== null}
           aria-describedby={
-            descriptionError ? "task-description-error" : undefined
+            descriptionError ? `${descriptionId}-error` : undefined
           }
           className={FIELD_CLASSES}
         />
-        <FieldError id="task-description-error" message={descriptionError} />
+        <FieldError id={`${descriptionId}-error`} message={descriptionError} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <div>
-          <label htmlFor="task-priority" className={LABEL_CLASSES}>
+          <label htmlFor={priorityId} className={LABEL_CLASSES}>
             Priority
           </label>
           <select
-            id="task-priority"
+            id={priorityId}
             value={priority}
             onChange={(event) => {
               if (isTaskPriority(event.target.value)) {
@@ -164,12 +189,12 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
         </div>
 
         <div>
-          <label htmlFor="task-due-date" className={LABEL_CLASSES}>
+          <label htmlFor={dueDateId} className={LABEL_CLASSES}>
             Due date (optional)
           </label>
           <input
             ref={dueDateRef}
-            id="task-due-date"
+            id={dueDateId}
             type="date"
             max="9999-12-31"
             value={dueDate}
@@ -178,19 +203,30 @@ export function TaskForm({ onSubmit }: TaskFormProps) {
               setDueDateError(null);
             }}
             aria-invalid={dueDateError !== null}
-            aria-describedby={dueDateError ? "task-due-date-error" : undefined}
+            aria-describedby={dueDateError ? `${dueDateId}-error` : undefined}
             className={FIELD_CLASSES}
           />
-          <FieldError id="task-due-date-error" message={dueDateError} />
+          <FieldError id={`${dueDateId}-error`} message={dueDateError} />
         </div>
       </div>
 
-      <button
-        type="submit"
-        className="w-full cursor-pointer rounded-lg bg-primary px-4 py-2 font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
-      >
-        Add task
-      </button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="submit"
+          className="cursor-pointer rounded-lg bg-primary px-4 py-2 font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {submitLabel}
+        </button>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="cursor-pointer rounded-lg border border-muted px-4 py-2 font-medium hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }

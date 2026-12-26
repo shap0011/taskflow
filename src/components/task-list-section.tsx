@@ -7,12 +7,14 @@ interface TaskListSectionProps {
   tasks: Task[];
   onCreateTask: (draft: TaskDraft) => void;
   onToggleTask: (id: string) => void;
+  onEditTask: (id: string) => void;
 }
 
 export function TaskListSection({
   tasks,
   onCreateTask,
   onToggleTask,
+  onEditTask,
 }: TaskListSectionProps) {
   return (
     <section
@@ -22,11 +24,15 @@ export function TaskListSection({
       <h2 id="tasks-heading" className="text-lg font-semibold">
         Tasks
       </h2>
-      <TaskForm onSubmit={onCreateTask} />
+      <TaskForm submitLabel="Add task" onSubmit={onCreateTask} />
       <p className="mt-3 text-sm text-muted">
         Tasks are kept only until you reload the page.
       </p>
-      <TaskList tasks={tasks} onToggleTask={onToggleTask} />
+      <TaskList
+        tasks={tasks}
+        onToggleTask={onToggleTask}
+        onEditTask={onEditTask}
+      />
     </section>
   );
 }

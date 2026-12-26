@@ -108,6 +108,11 @@ export function toggleTaskStatus(task: Task): Task {
   };
 }
 
+/** Returns a copy of the task with the user's edits applied. */
+export function updateTask(task: Task, draft: TaskDraft): Task {
+  return { ...task, ...draft };
+}
+
 export function createTask(draft: TaskDraft): Task {
   return {
     ...draft,
