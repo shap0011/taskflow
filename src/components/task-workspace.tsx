@@ -1,0 +1,17 @@
+"use client";
+
+import { useState } from "react";
+import { CalendarSection } from "@/components/calendar-section";
+import { TaskListSection } from "@/components/task-list-section";
+import type { Task } from "@/types/task";
+
+export function TaskWorkspace() {
+  const [tasks] = useState<Task[]>([]);
+
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <TaskListSection tasks={tasks} />
+      <CalendarSection />
+    </div>
+  );
+}
