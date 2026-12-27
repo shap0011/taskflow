@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { DeleteTaskDialog } from "@/components/delete-task-dialog";
 import { PRIORITY_LABELS, formatDueDate } from "@/lib/tasks";
 import type { Task, TaskPriority, TaskStatus } from "@/types/task";
 
@@ -16,9 +18,16 @@ interface TaskItemProps {
   task: Task;
   onToggle: (id: string) => void;
   onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
-export function TaskItem({ task, onToggle, onEdit }: TaskItemProps) {
+export function TaskItem({
+  task,
+  onToggle,
+  onEdit,
+  onDelete,
+}: TaskItemProps) {
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const isCompleted = task.status === "completed";
 
   return (
@@ -56,15 +65,32 @@ export function TaskItem({ task, onToggle, onEdit }: TaskItemProps) {
           )}
           <span>{STATUS_LABELS[task.status]}</span>
         </div>
-        <button
-          type="button"
-          aria-label={`Edit ${task.title}`}
-          onClick={() => onEdit(task.id)}
-          className="mt-3 scroll-my-2 cursor-pointer rounded-lg border border-muted px-3 py-1 text-sm font-medium hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          Edit
-        </button>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button
+            type="button"
+            aria-label={`Edit ${task.title}`}
+            onClick={() => onEdit(task.id)}
+            className="scroll-my-2 cursor-pointer rounded-lg border border-muted px-3 py-1 text-sm font-medium hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            aria-label={`Delete ${task.title}`}
+            onClick={() => setIsConfirmingDelete(true)}
+            className="cursor-pointer rounded-lg border border-red-700 px-3 py-1 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Delete
+          </button>
+        </div>
       </div>
+      {isConfirmingDelete && (
+        <DeleteTaskDialog
+          task={task}
+          onConfirm={() => onDelete(task.id)}
+          onClose={() => setIsConfirmingDelete(false)}
+        />
+      )}
     </li>
   );
 }

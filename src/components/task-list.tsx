@@ -6,9 +6,15 @@ interface TaskListProps {
   tasks: Task[];
   onToggleTask: (id: string) => void;
   onEditTask: (id: string) => void;
+  onDeleteTask: (id: string) => void;
 }
 
-export function TaskList({ tasks, onToggleTask, onEditTask }: TaskListProps) {
+export function TaskList({
+  tasks,
+  onToggleTask,
+  onEditTask,
+  onDeleteTask,
+}: TaskListProps) {
   if (tasks.length === 0) {
     return (
       <div className="mt-4 rounded-lg border border-dashed border-border px-4 py-12 text-center">
@@ -26,6 +32,7 @@ export function TaskList({ tasks, onToggleTask, onEditTask }: TaskListProps) {
           task={task}
           onToggle={onToggleTask}
           onEdit={onEditTask}
+          onDelete={onDeleteTask}
         />
       ))}
     </ul>

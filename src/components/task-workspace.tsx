@@ -35,6 +35,10 @@ export function TaskWorkspace() {
     );
   }
 
+  function handleDeleteTask(id: string) {
+    setTasks((currentTasks) => currentTasks.filter((task) => task.id !== id));
+  }
+
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <TaskListSection
@@ -42,6 +46,7 @@ export function TaskWorkspace() {
         onCreateTask={handleCreateTask}
         onToggleTask={handleToggleTask}
         onEditTask={setEditingTaskId}
+        onDeleteTask={handleDeleteTask}
       />
       <CalendarSection />
       {editingTask && (
