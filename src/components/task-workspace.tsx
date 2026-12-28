@@ -11,6 +11,8 @@ import type { TaskDraft } from "@/lib/tasks";
 
 const LAYOUT_CLASSES =
   "mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]";
+const LOADING_CARD_CLASSES =
+  "min-h-160 rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-6";
 
 export function TaskWorkspace() {
   return (
@@ -20,15 +22,21 @@ export function TaskWorkspace() {
   );
 }
 
-/** Included in the server's HTML and shown until the saved tasks are loaded. */
+/**
+ * Included in the server's HTML and shown until the browser takes over, because
+ * the server knows neither the saved tasks nor the user's current date.
+ */
 function LoadingWorkspace() {
   return (
     <div className={LAYOUT_CLASSES}>
-      <section className="min-h-160 rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-6">
+      <section className={LOADING_CARD_CLASSES}>
         <h2 className="text-lg font-semibold">Tasks</h2>
         <p className="mt-4 text-sm text-muted">Loading tasks…</p>
       </section>
-      <CalendarSection />
+      <section className={LOADING_CARD_CLASSES}>
+        <h2 className="text-lg font-semibold">Calendar</h2>
+        <p className="mt-4 text-sm text-muted">Loading calendar…</p>
+      </section>
     </div>
   );
 }
