@@ -25,7 +25,9 @@ export type ParseResult =
   | { status: "unreadable"; reason: UnreadableReason };
 
 export type LoadResult =
-  | ParseResult
+  | { status: "parsed"; tasks: Task[] }
+  /** `text` is the exact stored data, to detect later changes to it. */
+  | { status: "unreadable"; reason: UnreadableReason; text: string }
   /** Nothing has been saved yet, so saving is safe. */
   | { status: "missing" }
   /** The browser refused access, so existing data cannot be ruled out. */
@@ -34,6 +36,14 @@ export type LoadResult =
 export type SaveResult =
   | { status: "saved" }
   | { status: "failed"; reason: "full" | "other" };
+
+/**
+ * Only "replaced" means that something was written:
+ * - "changed": the stored data is no longer the expected text
+ * - "unchecked": the browser refused access, so changes cannot be ruled out
+ * - "failed": the data was unchanged, but could not be overwritten
+ */
+export type ReplaceResult = "replaced" | "changed" | "unchecked" | "failed";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -136,15 +146,19 @@ export function loadTasks(): LoadResult {
     return { status: "unavailable" };
   }
   // Only null means "missing". Empty text is existing, unreadable data.
-  return text === null ? { status: "missing" } : parseTasks(text);
+  if (text === null) {
+    return { status: "missing" };
+  }
+  const result = parseTasks(text);
+  return result.status === "unreadable" ? { ...result, text } : result;
 }
 
 /**
  * Replaces the saved tasks. If this fails, the previous data stays as it was.
  *
- * Call only when loading succeeded or found nothing, or after the user confirms
- * replacing unreadable data. Open tabs are not synchronized: the last to save
- * wins, and can overwrite changes made in another tab.
+ * Call only when loading succeeded or found nothing. For unreadable data, use
+ * `replaceIfUnchanged`. Open tabs are not synchronized: the last to save wins,
+ * and can overwrite changes made in another tab.
  */
 export function saveTasks(tasks: readonly Task[]): SaveResult {
   try {
@@ -155,4 +169,25 @@ export function saveTasks(tasks: readonly Task[]): SaveResult {
       error instanceof DOMException && error.name === "QuotaExceededError";
     return { status: "failed", reason: isFull ? "full" : "other" };
   }
+}
+
+/**
+ * Overwrites unreadable data, unless it has changed since it was loaded, for
+ * example in another tab. Call only after the user confirms.
+ */
+export function replaceIfUnchanged(
+  expectedText: string,
+  tasks: readonly Task[],
+): ReplaceResult {
+  let currentText: string | null;
+  try {
+    currentText = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return "unchecked";
+  }
+  // Deleted data (null) also counts as changed.
+  if (currentText !== expectedText) {
+    return "changed";
+  }
+  return saveTasks(tasks).status === "saved" ? "replaced" : "failed";
 }

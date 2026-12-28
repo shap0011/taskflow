@@ -3,6 +3,7 @@ import { StorageNotice } from "@/components/storage-notice";
 import { TaskForm } from "@/components/task-form";
 import { TaskList } from "@/components/task-list";
 import type { SaveStatus } from "@/hooks/use-stored-tasks";
+import type { ReplaceResult } from "@/lib/task-storage";
 import type { TaskDraft } from "@/lib/tasks";
 import type { Task } from "@/types/task";
 
@@ -13,6 +14,7 @@ interface TaskListSectionProps {
   onToggleTask: (id: string) => void;
   onEditTask: (id: string) => void;
   onDeleteTask: (id: string) => void;
+  onReplaceTasks: () => ReplaceResult;
 }
 
 export function TaskListSection({
@@ -22,6 +24,7 @@ export function TaskListSection({
   onToggleTask,
   onEditTask,
   onDeleteTask,
+  onReplaceTasks,
 }: TaskListSectionProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -29,6 +32,15 @@ export function TaskListSection({
     onDeleteTask(id);
     // The Delete button is gone, so give focus a sensible new place.
     headingRef.current?.focus();
+  }
+
+  function handleReplaceTasks(): ReplaceResult {
+    const result = onReplaceTasks();
+    if (result === "replaced" || result === "changed") {
+      // The Replace button is gone, so give focus a sensible new place.
+      headingRef.current?.focus();
+    }
+    return result;
   }
 
   return (
@@ -44,7 +56,11 @@ export function TaskListSection({
       >
         Tasks
       </h2>
-      <StorageNotice saveStatus={saveStatus} />
+      <StorageNotice
+        saveStatus={saveStatus}
+        taskCount={tasks.length}
+        onReplaceTasks={handleReplaceTasks}
+      />
       <TaskForm submitLabel="Add task" onSubmit={onCreateTask} />
       <TaskList
         tasks={tasks}

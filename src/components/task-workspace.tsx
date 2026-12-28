@@ -36,7 +36,8 @@ function LoadingWorkspace() {
 function BrowserTaskWorkspace() {
   use(browser("Saved tasks are in localStorage."));
 
-  const { tasks, saveStatus, updateTasks } = useStoredTasks();
+  const { tasks, saveStatus, updateTasks, replaceUnreadableTasks } =
+    useStoredTasks();
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
 
   const editingTask = tasks.find((task) => task.id === editingTaskId);
@@ -77,6 +78,7 @@ function BrowserTaskWorkspace() {
         onToggleTask={handleToggleTask}
         onEditTask={setEditingTaskId}
         onDeleteTask={handleDeleteTask}
+        onReplaceTasks={replaceUnreadableTasks}
       />
       <CalendarSection />
       {editingTask && (
