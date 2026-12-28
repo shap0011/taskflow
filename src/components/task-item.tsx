@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { Ref } from "react";
 import { DeleteTaskDialog } from "@/components/delete-task-dialog";
 import { PRIORITY_LABELS, formatDueDate } from "@/lib/tasks";
 import type { Task, TaskPriority, TaskStatus } from "@/types/task";
@@ -16,6 +17,7 @@ const PRIORITY_BADGE_CLASSES: Record<TaskPriority, string> = {
 
 interface TaskItemProps {
   task: Task;
+  checkboxRef: Ref<HTMLInputElement>;
   onToggle: (id: string) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
@@ -23,6 +25,7 @@ interface TaskItemProps {
 
 export function TaskItem({
   task,
+  checkboxRef,
   onToggle,
   onEdit,
   onDelete,
@@ -34,6 +37,7 @@ export function TaskItem({
     <li className="rounded-lg border border-border p-4">
       <label className="flex w-fit max-w-full cursor-pointer items-start gap-3">
         <input
+          ref={checkboxRef}
           type="checkbox"
           checked={isCompleted}
           onChange={() => onToggle(task.id)}

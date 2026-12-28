@@ -1,4 +1,4 @@
-import type { Task, TaskPriority } from "@/types/task";
+import type { Task, TaskPriority, TaskStatus } from "@/types/task";
 
 const TITLE_MAX_LENGTH = 120;
 const DESCRIPTION_MAX_LENGTH = 500;
@@ -14,6 +14,15 @@ export const PRIORITY_LABELS: Record<TaskPriority, string> = {
   medium: "Medium",
   high: "High",
 };
+
+/** Which tasks the list shows: every task, or those with one status. */
+export type TaskFilter = "all" | TaskStatus;
+
+export const TASK_FILTERS: readonly TaskFilter[] = [
+  "all",
+  "pending",
+  "completed",
+];
 
 const MONTHS = [
   "Jan",
@@ -98,6 +107,14 @@ function compareTasks(a: Task, b: Task): number {
 /** Returns a new array in display order without changing the original. */
 export function sortTasks(tasks: readonly Task[]): Task[] {
   return tasks.toSorted(compareTasks);
+}
+
+/** Returns a new array of matching tasks without changing the original. */
+export function filterTasks(
+  tasks: readonly Task[],
+  filter: TaskFilter,
+): Task[] {
+  return tasks.filter((task) => filter === "all" || task.status === filter);
 }
 
 /** Returns a copy of the task with the opposite completion status. */

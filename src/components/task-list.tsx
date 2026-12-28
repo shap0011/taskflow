@@ -1,9 +1,14 @@
+import { useRef } from "react";
 import { TaskItem } from "@/components/task-item";
-import { sortTasks } from "@/lib/tasks";
 import type { Task } from "@/types/task";
 
 interface TaskListProps {
+  /** The tasks to show, already filtered and sorted. */
   tasks: Task[];
+  /** Whether toggling a task removes it from this list. */
+  removesToggledTask: boolean;
+  /** Called before the only task leaves, while it still has focus. */
+  onLastTaskLeaving: () => void;
   onToggleTask: (id: string) => void;
   onEditTask: (id: string) => void;
   onDeleteTask: (id: string) => void;
@@ -11,26 +16,44 @@ interface TaskListProps {
 
 export function TaskList({
   tasks,
+  removesToggledTask,
+  onLastTaskLeaving,
   onToggleTask,
   onEditTask,
   onDeleteTask,
 }: TaskListProps) {
-  if (tasks.length === 0) {
-    return (
-      <div className="mt-4 rounded-lg border border-dashed border-border px-4 py-12 text-center">
-        <p className="font-medium">No tasks yet</p>
-        <p className="mt-1 text-sm text-muted">Add your first task above.</p>
-      </div>
-    );
+  const checkboxesRef = useRef(new Map<string, HTMLInputElement>());
+
+  function handleToggle(id: string) {
+    if (removesToggledTask) {
+      // Move focus first: removing the focused checkbox would lose it.
+      const index = tasks.findIndex((task) => task.id === id);
+      const neighbor = tasks[index + 1] ?? tasks[index - 1];
+      if (neighbor) {
+        checkboxesRef.current.get(neighbor.id)?.focus();
+      } else {
+        onLastTaskLeaving();
+      }
+    }
+    onToggleTask(id);
   }
 
   return (
-    <ul className="mt-4 space-y-3">
-      {sortTasks(tasks).map((task) => (
+    <ul className="mt-3 space-y-3">
+      {tasks.map((task) => (
         <TaskItem
           key={task.id}
           task={task}
-          onToggle={onToggleTask}
+          checkboxRef={(checkbox) => {
+            const checkboxes = checkboxesRef.current;
+            if (checkbox) {
+              checkboxes.set(task.id, checkbox);
+            }
+            return () => {
+              checkboxes.delete(task.id);
+            };
+          }}
+          onToggle={handleToggle}
           onEdit={onEditTask}
           onDelete={onDeleteTask}
         />
