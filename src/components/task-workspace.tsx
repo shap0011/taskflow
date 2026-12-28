@@ -1,26 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, use, useState } from "react";
+import { browser } from "react-dom";
 import { CalendarSection } from "@/components/calendar-section";
 import { EditTaskDialog } from "@/components/edit-task-dialog";
 import { TaskListSection } from "@/components/task-list-section";
+import { useStoredTasks } from "@/hooks/use-stored-tasks";
 import { createTask, toggleTaskStatus, updateTask } from "@/lib/tasks";
 import type { TaskDraft } from "@/lib/tasks";
-import type { Task } from "@/types/task";
+
+const LAYOUT_CLASSES =
+  "mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]";
 
 export function TaskWorkspace() {
-  const [tasks, setTasks] = useState<Task[]>([]);
+  return (
+    <Suspense fallback={<LoadingWorkspace />}>
+      <BrowserTaskWorkspace />
+    </Suspense>
+  );
+}
+
+/** Included in the server's HTML and shown until the saved tasks are loaded. */
+function LoadingWorkspace() {
+  return (
+    <div className={LAYOUT_CLASSES}>
+      <section className="min-h-160 rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-6">
+        <h2 className="text-lg font-semibold">Tasks</h2>
+        <p className="mt-4 text-sm text-muted">Loading tasks…</p>
+      </section>
+      <CalendarSection />
+    </div>
+  );
+}
+
+function BrowserTaskWorkspace() {
+  use(browser("Saved tasks are in localStorage."));
+
+  const { tasks, saveStatus, updateTasks } = useStoredTasks();
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
 
   const editingTask = tasks.find((task) => task.id === editingTaskId);
 
   function handleCreateTask(draft: TaskDraft) {
     const newTask = createTask(draft);
-    setTasks((currentTasks) => [...currentTasks, newTask]);
+    updateTasks((currentTasks) => [...currentTasks, newTask]);
   }
 
   function handleToggleTask(id: string) {
-    setTasks((currentTasks) =>
+    updateTasks((currentTasks) =>
       currentTasks.map((task) =>
         task.id === id ? toggleTaskStatus(task) : task,
       ),
@@ -28,7 +55,7 @@ export function TaskWorkspace() {
   }
 
   function handleUpdateTask(id: string, draft: TaskDraft) {
-    setTasks((currentTasks) =>
+    updateTasks((currentTasks) =>
       currentTasks.map((task) =>
         task.id === id ? updateTask(task, draft) : task,
       ),
@@ -36,13 +63,16 @@ export function TaskWorkspace() {
   }
 
   function handleDeleteTask(id: string) {
-    setTasks((currentTasks) => currentTasks.filter((task) => task.id !== id));
+    updateTasks((currentTasks) =>
+      currentTasks.filter((task) => task.id !== id),
+    );
   }
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className={LAYOUT_CLASSES}>
       <TaskListSection
         tasks={tasks}
+        saveStatus={saveStatus}
         onCreateTask={handleCreateTask}
         onToggleTask={handleToggleTask}
         onEditTask={setEditingTaskId}

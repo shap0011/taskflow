@@ -1,11 +1,14 @@
 import { useRef } from "react";
+import { StorageNotice } from "@/components/storage-notice";
 import { TaskForm } from "@/components/task-form";
 import { TaskList } from "@/components/task-list";
+import type { SaveStatus } from "@/hooks/use-stored-tasks";
 import type { TaskDraft } from "@/lib/tasks";
 import type { Task } from "@/types/task";
 
 interface TaskListSectionProps {
   tasks: Task[];
+  saveStatus: SaveStatus;
   onCreateTask: (draft: TaskDraft) => void;
   onToggleTask: (id: string) => void;
   onEditTask: (id: string) => void;
@@ -14,6 +17,7 @@ interface TaskListSectionProps {
 
 export function TaskListSection({
   tasks,
+  saveStatus,
   onCreateTask,
   onToggleTask,
   onEditTask,
@@ -40,10 +44,8 @@ export function TaskListSection({
       >
         Tasks
       </h2>
+      <StorageNotice saveStatus={saveStatus} />
       <TaskForm submitLabel="Add task" onSubmit={onCreateTask} />
-      <p className="mt-3 text-sm text-muted">
-        Tasks are kept only until you reload the page.
-      </p>
       <TaskList
         tasks={tasks}
         onToggleTask={onToggleTask}
