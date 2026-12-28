@@ -1,3 +1,4 @@
+import { getDaysInMonth } from "@/lib/calendar";
 import { getDescriptionError, getTitleError, isTaskPriority } from "@/lib/tasks";
 import type { Task, TaskStatus } from "@/types/task";
 
@@ -51,15 +52,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isTaskStatus(value: unknown): value is TaskStatus {
   return value === "pending" || value === "completed";
-}
-
-function getDaysInMonth(year: number, month: number): number {
-  if (month === 2) {
-    const isLeapYear =
-      (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-    return isLeapYear ? 29 : 28;
-  }
-  return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
 /** Checks for a real "YYYY-MM-DD" date, from year 0001 to 9999. */
