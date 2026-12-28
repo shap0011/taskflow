@@ -4,12 +4,12 @@ import { DeleteTaskDialog } from "@/components/delete-task-dialog";
 import { PRIORITY_LABELS, formatDueDate } from "@/lib/tasks";
 import type { Task, TaskPriority, TaskStatus } from "@/types/task";
 
-const STATUS_LABELS: Record<TaskStatus, string> = {
+export const STATUS_LABELS: Record<TaskStatus, string> = {
   pending: "Pending",
   completed: "Completed",
 };
 
-const PRIORITY_BADGE_CLASSES: Record<TaskPriority, string> = {
+export const PRIORITY_BADGE_CLASSES: Record<TaskPriority, string> = {
   low: "bg-slate-100 text-slate-700",
   medium: "bg-amber-100 text-amber-800",
   high: "bg-red-100 text-red-800",

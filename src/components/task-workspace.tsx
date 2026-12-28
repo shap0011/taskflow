@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, use, useState } from "react";
+import { Suspense, use, useRef, useState } from "react";
 import { browser } from "react-dom";
 import { CalendarSection } from "@/components/calendar-section";
+import type { CalendarHandle } from "@/components/calendar-section";
 import { EditTaskDialog } from "@/components/edit-task-dialog";
 import { TaskListSection } from "@/components/task-list-section";
 import { useStoredTasks } from "@/hooks/use-stored-tasks";
@@ -13,6 +14,11 @@ const LAYOUT_CLASSES =
   "mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]";
 const LOADING_CARD_CLASSES =
   "min-h-160 rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-6";
+
+interface EditingTask {
+  id: string;
+  openedFrom: "list" | "calendar";
+}
 
 export function TaskWorkspace() {
   return (
@@ -46,9 +52,10 @@ function BrowserTaskWorkspace() {
 
   const { tasks, saveStatus, updateTasks, replaceUnreadableTasks } =
     useStoredTasks();
-  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<EditingTask | null>(null);
+  const calendarRef = useRef<CalendarHandle>(null);
 
-  const editingTask = tasks.find((task) => task.id === editingTaskId);
+  const editingTask = tasks.find((task) => task.id === editing?.id);
 
   function handleCreateTask(draft: TaskDraft) {
     const newTask = createTask(draft);
@@ -77,6 +84,15 @@ function BrowserTaskWorkspace() {
     );
   }
 
+  function handleCloseEditor() {
+    setEditing(null);
+    // Closing returns focus to the button that opened the dialog. A calendar
+    // button can be gone by then, if the due date or the layout changed.
+    if (editing?.openedFrom === "calendar") {
+      calendarRef.current?.restoreFocus(editing.id);
+    }
+  }
+
   return (
     <div className={LAYOUT_CLASSES}>
       <TaskListSection
@@ -84,16 +100,20 @@ function BrowserTaskWorkspace() {
         saveStatus={saveStatus}
         onCreateTask={handleCreateTask}
         onToggleTask={handleToggleTask}
-        onEditTask={setEditingTaskId}
+        onEditTask={(id) => setEditing({ id, openedFrom: "list" })}
         onDeleteTask={handleDeleteTask}
         onReplaceTasks={replaceUnreadableTasks}
       />
-      <CalendarSection />
+      <CalendarSection
+        ref={calendarRef}
+        tasks={tasks}
+        onEditTask={(id) => setEditing({ id, openedFrom: "calendar" })}
+      />
       {editingTask && (
         <EditTaskDialog
           task={editingTask}
           onSave={(draft) => handleUpdateTask(editingTask.id, draft)}
-          onClose={() => setEditingTaskId(null)}
+          onClose={handleCloseEditor}
         />
       )}
     </div>
