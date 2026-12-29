@@ -61,7 +61,6 @@ export function TaskForm({
   const [priority, setPriority] = useState<TaskPriority>(
     initialValues?.priority ?? DEFAULT_PRIORITY,
   );
-  const [dueDate, setDueDate] = useState(initialValues?.dueDate ?? "");
 
   const [titleError, setTitleError] = useState<string | null>(null);
   const [descriptionError, setDescriptionError] = useState<string | null>(null);
@@ -104,7 +103,7 @@ export function TaskForm({
       title: title.trim(),
       description: blankToNull(description),
       priority,
-      dueDate: blankToNull(dueDate),
+      dueDate: blankToNull(dueDateRef.current?.value ?? ""),
     });
 
     // After an edit the form closes, so only a new-task form needs a reset.
@@ -115,7 +114,9 @@ export function TaskForm({
     setTitle("");
     setDescription("");
     setPriority(DEFAULT_PRIORITY);
-    setDueDate("");
+    if (dueDateRef.current) {
+      dueDateRef.current.value = "";
+    }
     titleRef.current?.focus();
   }
 
@@ -197,11 +198,10 @@ export function TaskForm({
             id={dueDateId}
             type="date"
             max="9999-12-31"
-            value={dueDate}
-            onChange={(event) => {
-              setDueDate(event.target.value);
-              setDueDateError(null);
-            }}
+            // Not controlled by React: updating the value while the user types
+            // makes Firefox forget that an incomplete date is invalid.
+            defaultValue={initialValues?.dueDate ?? ""}
+            onChange={() => setDueDateError(null)}
             aria-invalid={dueDateError !== null}
             aria-describedby={dueDateError ? `${dueDateId}-error` : undefined}
             className={FIELD_CLASSES}
